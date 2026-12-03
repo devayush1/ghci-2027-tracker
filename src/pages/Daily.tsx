@@ -223,7 +223,7 @@ function DayCard({
       <div className="day-head" onClick={onToggleExpand} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' ? onToggleExpand() : null)}>
         <div
           className={`check-box${done ? ' checked' : ''}`}
-          style={{ marginTop: 11, flexShrink: 0 }}
+          style={{ marginTop: 0, flexShrink: 0 }}
           onClick={(e) => {
             e.stopPropagation()
             onToggleDone()

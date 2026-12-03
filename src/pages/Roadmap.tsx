@@ -1,9 +1,18 @@
-import React from 'react'
+import React, { useState } from 'react'
 import type { NavKey } from '../types'
 import { useStore } from '../store'
 import { weeks } from '../data/plan'
-import { Badge, Bar } from '../components/ui'
+import { Badge, Bar, Tabs } from '../components/ui'
 import { Icon } from '../components/Icon'
+
+type PairIndex = '0' | '1' | '2' | '3'
+
+const weekPairs: { key: PairIndex; label: string; range: [number, number] }[] = [
+  { key: '0', label: 'Weeks 1–2', range: [1, 2] },
+  { key: '1', label: 'Weeks 3–4', range: [3, 4] },
+  { key: '2', label: 'Weeks 5–6', range: [5, 6] },
+  { key: '3', label: 'Weeks 7–8', range: [7, 8] },
+]
 
 export function Roadmap({
   navigate,
@@ -13,6 +22,11 @@ export function Roadmap({
   openWeek: (week: number) => void
 }) {
   const { metrics } = useStore()
+  const initialPair = String(Math.min(3, Math.max(0, Math.floor((metrics.currentWeek - 1) / 2)))) as PairIndex
+  const [pair, setPair] = useState<PairIndex>(initialPair)
+  const pairNum = Number(pair)
+  const activePair = weekPairs[pairNum]
+  const visibleWeeks = weeks.filter((w) => w.week >= activePair.range[0] && w.week <= activePair.range[1])
 
   return (
     <div className="stack">
@@ -43,7 +57,7 @@ export function Roadmap({
             <span><i style={{ background: 'var(--surface-3)' }} /> Upcoming</span>
           </div>
         </div>
-        <div className="row wrap" style={{ gap: 8 }}>
+        <div className="programme-map">
           {weeks.map((w) => {
             const stat = metrics.weekly[w.week - 1]
             const isCurrent = w.week === metrics.currentWeek
@@ -52,25 +66,18 @@ export function Roadmap({
               <button
                 key={w.week}
                 onClick={() => openWeek(w.week)}
-                style={{
-                  flex: 1,
-                  minWidth: 112,
-                  border: `1px solid ${isCurrent ? '#c7c9ff' : 'var(--line)'}`,
-                  background: complete ? 'var(--green-soft)' : isCurrent ? 'var(--primary-soft)' : '#fff',
-                  borderRadius: 13,
-                  padding: '10px 11px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
+                className={`map-tile${complete ? ' complete' : isCurrent ? ' current' : ''}`}
               >
-                <div className="row-between">
-                  <span className="tiny" style={{ fontWeight: 800, color: isCurrent ? 'var(--primary-ink)' : complete ? 'var(--green-ink)' : 'var(--muted)' }}>
-                    WEEK {w.week}
-                  </span>
-                  <span className="tiny" style={{ fontWeight: 700 }}>{stat.pct}%</span>
-                </div>
-                <div style={{ fontSize: 11.5, fontWeight: 600, margin: '3px 0 7px', lineHeight: 1.3 }}>
-                  {w.title.split('&')[0].trim()}
+                <div>
+                  <div className="row-between">
+                    <span className="tiny" style={{ fontWeight: 800, color: isCurrent ? 'var(--primary-ink)' : complete ? 'var(--green-ink)' : 'var(--muted)' }}>
+                      WEEK {w.week}
+                    </span>
+                    <span className="tiny" style={{ fontWeight: 700, color: 'var(--ink-2)' }}>{stat.pct}%</span>
+                  </div>
+                  <div className="map-tile-title" style={{ marginTop: 6 }}>
+                    {w.title.split('&')[0].trim()}
+                  </div>
                 </div>
                 <Bar value={stat.pct} tone={complete ? 'green' : 'indigo'} slim />
               </button>
@@ -79,8 +86,32 @@ export function Roadmap({
         </div>
       </div>
 
+      <div className="row-between wrap" style={{ gap: 12 }}>
+        <Tabs<PairIndex>
+          items={weekPairs.map((p) => ({ key: p.key, label: p.label }))}
+          value={pair}
+          onChange={setPair}
+        />
+        <div className="row" style={{ gap: 8 }}>
+          <button
+            className="btn btn-sm btn-outline"
+            disabled={pairNum === 0}
+            onClick={() => setPair(String(pairNum - 1) as PairIndex)}
+          >
+            Previous
+          </button>
+          <button
+            className="btn btn-sm btn-outline"
+            disabled={pairNum === weekPairs.length - 1}
+            onClick={() => setPair(String(pairNum + 1) as PairIndex)}
+          >
+            Next <Icon name="arrowRight" size={13} />
+          </button>
+        </div>
+      </div>
+
       <div className="grid grid-2">
-        {weeks.map((w) => {
+        {visibleWeeks.map((w) => {
           const stat = metrics.weekly[w.week - 1]
           const isCurrent = w.week === metrics.currentWeek
           const complete = stat.done === stat.total
@@ -124,20 +155,22 @@ export function Roadmap({
                 </ul>
               </div>
 
-              <div className="week-progress">
-                <Bar value={stat.pct} tone={complete ? 'green' : 'indigo'} />
-                <span className="tiny" style={{ fontWeight: 700, width: 54, textAlign: 'right' }}>
-                  {stat.done}/{stat.total} days
-                </span>
-              </div>
+              <div className="week-footer">
+                <div className="week-progress">
+                  <Bar value={stat.pct} tone={complete ? 'green' : 'indigo'} />
+                  <span className="tiny" style={{ fontWeight: 700, width: 58, textAlign: 'right' }}>
+                    {stat.done}/{stat.total} days
+                  </span>
+                </div>
 
-              <div className="row mt-2" style={{ gap: 8 }}>
-                <button className="btn btn-sm btn-outline" onClick={() => openWeek(w.week)}>
-                  <Icon name="calendar" size={13} /> Open daily plans
-                </button>
-                <button className="btn btn-sm btn-ghost" onClick={() => navigate('daily')}>
-                  All days
-                </button>
+                <div className="row mt-2" style={{ gap: 10 }}>
+                  <button className="btn btn-sm btn-outline" onClick={() => openWeek(w.week)}>
+                    <Icon name="calendar" size={13} /> Open daily plans
+                  </button>
+                  <button className="btn btn-sm btn-ghost" onClick={() => navigate('daily')}>
+                    All days
+                  </button>
+                </div>
               </div>
             </article>
           )

@@ -54,29 +54,14 @@ export function Portfolio() {
           <div className="chip-list mb-2">
             {portfolioProject.stack.map((s) => <span className="chip" key={s}>{s}</span>)}
           </div>
-          <ul style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <ul style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             {portfolioProject.constraints.map((c) => (
-              <li key={c} style={{ display: 'flex', gap: 8, fontSize: 12.5, color: 'var(--ink-2)' }}>
+              <li key={c} style={{ display: 'flex', gap: 10, fontSize: 13.5, color: 'var(--ink-2)', lineHeight: 1.5 }}>
                 <span style={{ color: 'var(--green-ink)', fontWeight: 800 }}>✓</span>
                 {c}
               </li>
             ))}
           </ul>
-          <div className="divider" />
-          <div className="grid grid-3" style={{ gap: 8 }}>
-            <div className="stat" style={{ padding: '10px 12px', boxShadow: 'none' }}>
-              <div className="stat-value" style={{ fontSize: 20, marginTop: 0 }}>{complete}<small>/10</small></div>
-              <div className="stat-label">Milestones</div>
-            </div>
-            <div className="stat" style={{ padding: '10px 12px', boxShadow: 'none' }}>
-              <div className="stat-value" style={{ fontSize: 20, marginTop: 0 }}>{metrics.portfolioPct}<small>%</small></div>
-              <div className="stat-label">Tasks done</div>
-            </div>
-            <div className="stat" style={{ padding: '10px 12px', boxShadow: 'none' }}>
-              <div className="stat-value" style={{ fontSize: 20, marginTop: 0 }}>{metrics.portfolioTasksTotal - metrics.portfolioTasksDone}</div>
-              <div className="stat-label">Remaining</div>
-            </div>
-          </div>
         </div>
       </div>
 
